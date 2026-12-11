@@ -153,8 +153,12 @@ th,.micro,.system,.userLabel,.permissionBadge{font-size:var(--type-xs)}
 #overview>.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .periodCard{container-type:inline-size}.opPeriodFields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opPeriodFields label,.opPeriodFields input,.opPeriodFields select,.opObjectives,.opObjectives textarea{min-width:0;max-width:100%;box-sizing:border-box}
+#planning .opPeriodFields input[type="datetime-local"]{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%;min-height:38px}
 #overview .periodSummary{overflow-wrap:anywhere}
-@container (max-width:350px){.opPeriodFields{grid-template-columns:minmax(0,1fr)}.periodCard .row{flex-wrap:wrap}}
+@container (max-width:405px){
+  #planning .opPeriodFields label:has(input[type="datetime-local"]){grid-column:1/-1}
+  .periodCard .row{flex-wrap:wrap}
+}
 #mapview .maptools{left:auto;right:8px;justify-content:flex-end;width:max-content;max-width:calc(100% - 56px)}
 #mapview .mapManager{align-items:flex-end}
 #mapview .mapManager .btn,#mapview .mapManager select{box-sizing:border-box;height:34px;min-height:34px;padding:0 9px;font:600 12px Arial,sans-serif}
@@ -614,7 +618,7 @@ body.practiceMode #mapview.mapExpanded .mapWorkArea{z-index:610}
 .nav .ico.navIcon{width:17px;height:17px;flex:0 0 17px;display:block}
 .dashboardHeader{display:flex;align-items:center;gap:9px 13px;flex-wrap:wrap;margin:0 0 9px}
 .dashboardHeader h2{margin:0}
-main:has(#overview.active) [data-open-assignment-map]{display:none}
+main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:none}
 .dashboardHeader .commandMenu{margin-left:auto}
 .dashboardPeriod{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
 .dashboardPeriod .modtoggle{padding:4px 0}
@@ -670,7 +674,9 @@ main:has(#overview.active) [data-open-assignment-map]{display:none}
 }
 .topbar .workspaceSave{flex-direction:row;align-items:center;gap:6px}
 .dashboardMap #dashboardMapPreview,.dashboardOrgSVG{display:block;width:100%;height:clamp(170px,19vw,235px)}
-.dashboardOrgHeader .dashboardPreviewLink::after{content:none}
+.dashboardOrgHeader .dashboardPreviewLink::after,.dashboardMapCard .dashboardPreviewLink::after{content:none}
+.dashboardMap #dashboardMapPreview{cursor:grab;touch-action:none;user-select:none}
+.dashboardMap #dashboardMapPreview.panning{cursor:grabbing}
 .dashboardSvgOrgNode rect{fill:#fff;stroke:#a3b9c4;stroke-width:1}
 .dashboardSvgOrgNode[role="button"]{cursor:pointer}
 .dashboardSvgOrgNode[role="button"]:hover rect,.dashboardSvgOrgNode[role="button"]:focus-visible rect{stroke:#176b87;stroke-width:2;fill:#eef6f9}
@@ -692,6 +698,7 @@ main:has(#overview.active) [data-open-assignment-map]{display:none}
 #mapview .mapCommandBar .mapSelectGroup span{white-space:nowrap}
 #mapview .mapCommandBar .mapSelectGroup select{width:100%;min-width:100px}
 #mapview .mapCommandBar .commandMenu summary{min-height:34px}
+#mapview .mapCommandBar .mapCompactLabel,#mapview .mapCommandBar .mapMobileFit{display:none}
 #mapview .mapWorkspaceHead{padding:5px 9px}
 .mapMenuHeading{font:600 11px Arial,sans-serif;color:#456574;padding:5px 8px 3px;border-top:1px solid #d4dfe5;background:#f3f7f8}
 .mapMenuHeading:first-child{border-top:0}
@@ -703,9 +710,20 @@ main:has(#overview.active) [data-open-assignment-map]{display:none}
 .approvedMapActions{display:flex;justify-content:flex-end}
 #mapview .mapToolCommands[hidden],#mapToolCommands[hidden]{display:none!important}
 @media(max-width:620px){
-  #mapview .mapCommandBar .mapSelectGroup{flex:1 0 100%;max-width:none}
-  #mapview .mapCommandBar .mapSelectGroup select{width:100%;height:42px}
-  #mapview .mapCommandBar .commandMenu summary{min-height:40px}
+  #mapview .mapCommandBar{flex-wrap:nowrap;gap:4px;padding:4px 6px}
+  #mapview .mapCommandBar .mapSelectGroup{flex:1 1 0;min-width:0;max-width:none}
+  #mapview .mapCommandBar .mapSelectGroup select{height:38px;min-width:0;padding:0 5px}
+  #mapview .mapCommandBar .mapSelectGroup span,
+  #mapview .mapCommandBar .mapWideLabel,#mapview .mapCommandBar .mapFitButton{display:none}
+  #mapview .mapCommandBar .mapCompactLabel,#mapview .mapCommandBar .mapMobileFit{display:inline}
+  #mapview .mapCommandBar .mapMobileFit{height:auto;text-align:left}
+  #mapview .mapCommandBar>.btn,#mapview .mapCommandBar .commandMenu summary{height:38px;min-height:38px;padding:0 6px}
+  #mapview .mapCommandBar .commandMenu summary{gap:4px}
+  .dashboardMapCard .dashboardPreviewHeader>div{display:contents}
+  .dashboardMapCard .dashboardPreviewHeader{gap:4px 6px;padding:6px 8px}
+  #dashboardMapStatus{flex-basis:100%;order:1}
+  #dashboardMapControls{display:flex;align-items:center;gap:3px}
+  #dashboardMapControls .btn{min-height:34px;padding:3px 6px}
 }
 .typingPanels{align-items:start;margin-bottom:10px}
 .typingPanel{min-width:0;background:#fff;border:1px solid #c3d2db}
@@ -878,7 +896,7 @@ main:has(#overview.active) [data-open-assignment-map]{display:none}
           </div></div>
       </div>
       <div class="dashboardGraphic dashboardMap">
-        <svg id="dashboardMapPreview" viewBox="0 0 640 250" preserveAspectRatio="xMidYMid meet" tabindex="0" role="group" aria-label="Dashboard map. Drag or use arrow keys to pan. Pinch or use zoom controls." hidden><g id="dashboardMapTiles"></g><g id="dashboardMapFeatures"></g></svg><div class="dashboardMapAttribution" id="dashboardMapAttribution" hidden></div>
+        <svg id="dashboardMapPreview" viewBox="0 0 640 250" preserveAspectRatio="xMidYMid meet" tabindex="0" role="group" aria-label="Dashboard map. Drag or use arrow keys to pan. Pinch or use zoom controls." hidden><g id="dashboardMapTiles"></g><g id="dashboardMapFeatures"></g><g id="dashboardMapLabels"></g></svg><div class="dashboardMapAttribution" id="dashboardMapAttribution" hidden></div>
         <p class="small" id="dashboardMapEmpty"></p>
       </div>
     </article>
@@ -905,9 +923,9 @@ main:has(#overview.active) [data-open-assignment-map]{display:none}
   </div>
 </section>
 <section class="view" id="mapview"><h2>Map & Geography</h2><p class="sub">Select a map location to see its assignments and named personnel.</p><div class="mapWorkArea"><div class="card mapWorkspace"><div class="ch mapWorkspaceHead"><div><h3 id="mapHeading">Incident map</h3><span id="mapLayerSummary" class="small"></span></div></div>
-<div class="mapManager mapCommandBar"><label class="mapSelectGroup"><span>Saved map</span><select id="mapSelect" class="field" onchange="activateSavedMap(this.value)"></select></label><button class="btn" onclick="fitActiveMapAssignments()">Fit assignments</button><details class="rowMenu commandMenu mapToolMenu"><summary class="btn">Add planning markup</summary><div class="rowMenuItems"><button data-live-map class="btn primary" data-map-tool="pin" aria-pressed="false" onclick="setDraw('pin')">＋ Point</button><button data-live-map class="btn" data-map-tool="annotation" aria-pressed="false" onclick="setDraw('annotation')">＋ Annotation</button><button data-live-map class="btn" data-map-tool="polygon" aria-pressed="false" onclick="setDraw('polygon')">Polygon</button><button data-live-map class="btn" data-map-tool="line" aria-pressed="false" onclick="setDraw('line')">Line</button><button class="btn" type="button" id="newCoordinateFeature" onclick="beginGeometryEdit()">＋ Enter coordinates</button></div></details><button class="btn" id="mapLocationsToggle" type="button" aria-expanded="false" aria-controls="mapLocationSidebar" onclick="toggleMapLocations()">Locations</button>
-<details class="rowMenu commandMenu mapViewMenu"><summary class="btn">Map options</summary><div class="rowMenuItems">
-<div class="mapMenuHeading">Saved map</div><button class="btn primary" onclick="createSavedMap()">＋ New map</button><button class="btn" onclick="duplicateSavedMap()">Duplicate</button><button class="btn" onclick="renameSavedMap()">Rename</button><button class="btn" onclick="deleteSavedMap()">Delete map</button><button class="btn inlineUndo" type="button" data-workspace-undo aria-keyshortcuts="Meta+Z Control+Z" onclick="undoWorkspace()" disabled>↶ Undo</button><div class="mapMenuHeading">Import and export</div><button class="btn" onclick="exportCurrentMapImage(this)">Export map PNG</button><button class="btn" onclick="exportCurrentMapGeoJSON()">Export GeoJSON</button><button class="btn" onclick="exportCurrentMapKML()">Export KML</button><button class="btn" onclick="$('geojsonUpload').click()">Import GIS layer</button><div class="mapMenuHeading">View and measurements</div><button data-live-map class="btn" data-map-tool="measureDistance" aria-pressed="false" onclick="startMeasurement('measureDistance')">Measure distance</button><button data-live-map class="btn" data-map-tool="measureArea" aria-pressed="false" onclick="startMeasurement('measureArea')">Measure area</button><button class="btn" type="button" onclick="mapHome()">Fit all features</button><button class="btn" id="expandMapButton" type="button" aria-pressed="false" onclick="toggleExpandedMap()">Expand map</button><button class="btn" id="mapPreviewToggle" type="button" onclick="toggleSavedMapPreview()" aria-pressed="false">Grid preview</button><button class="btn" type="button" onclick="saveMapViewpoint()">Save view</button><div class="mapBasemapMenu"><label><span>Basemap</span><select id="baseSelect" class="field" onchange="setBasemap(this.value)"><option value="esri">Esri Streets</option><option value="usgs">USGS Topographic</option><option value="imagery">Esri World Imagery</option><option value="terrain">Esri Terrain</option><option value="none">No tiles / grid</option></select></label></div><div class="mapCoordinateMenu"><label><span>Latitude</span><input id="mapLat" class="field" type="number" step="any" placeholder="38.0000"></label><label><span>Longitude</span><input id="mapLng" class="field" type="number" step="any" placeholder="-121.0000"></label><button class="btn" onclick="goToCoordinates()">Go to coordinates</button></div></div></details><button class="btn" id="resumeMapDraft" type="button" onclick="resumeWorkspaceDrawing()" hidden>Resume map draft</button><input id="geojsonUpload" type="file" accept=".geojson,.json,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml" onchange="importMapGeoJSON(this)" hidden></div><div class="mapCoverage" id="mapCoverage" aria-label="Visible map assignments"></div>
+<div class="mapManager mapCommandBar"><label class="mapSelectGroup"><span>Saved map</span><select id="mapSelect" class="field" aria-label="Saved map" onchange="activateSavedMap(this.value)"></select></label><button class="btn mapFitButton" onclick="fitActiveMapAssignments()">Fit assignments</button><details class="rowMenu commandMenu mapToolMenu"><summary class="btn" aria-label="Add planning markup"><span class="mapWideLabel">Add planning markup</span><span class="mapCompactLabel" aria-hidden="true">Markup</span></summary><div class="rowMenuItems"><button data-live-map class="btn primary" data-map-tool="pin" aria-pressed="false" onclick="setDraw('pin')">＋ Point</button><button data-live-map class="btn" data-map-tool="annotation" aria-pressed="false" onclick="setDraw('annotation')">＋ Annotation</button><button data-live-map class="btn" data-map-tool="polygon" aria-pressed="false" onclick="setDraw('polygon')">Polygon</button><button data-live-map class="btn" data-map-tool="line" aria-pressed="false" onclick="setDraw('line')">Line</button><button class="btn" type="button" id="newCoordinateFeature" onclick="beginGeometryEdit()">＋ Enter coordinates</button></div></details><button class="btn" id="mapLocationsToggle" type="button" aria-expanded="false" aria-controls="mapLocationSidebar" onclick="toggleMapLocations()">Locations</button>
+<details class="rowMenu commandMenu mapViewMenu"><summary class="btn" aria-label="Map options"><span class="mapWideLabel">Map options</span><span class="mapCompactLabel" aria-hidden="true">Options</span></summary><div class="rowMenuItems">
+<div class="mapMenuHeading">Saved map</div><button class="btn primary" onclick="createSavedMap()">＋ New map</button><button class="btn" onclick="duplicateSavedMap()">Duplicate</button><button class="btn" onclick="renameSavedMap()">Rename</button><button class="btn" onclick="deleteSavedMap()">Delete map</button><button class="btn inlineUndo" type="button" data-workspace-undo aria-keyshortcuts="Meta+Z Control+Z" onclick="undoWorkspace()" disabled>↶ Undo</button><div class="mapMenuHeading">Import and export</div><button class="btn" onclick="exportCurrentMapImage(this)">Export map PNG</button><button class="btn" onclick="exportCurrentMapGeoJSON()">Export GeoJSON</button><button class="btn" onclick="exportCurrentMapKML()">Export KML</button><button class="btn" onclick="$('geojsonUpload').click()">Import GIS layer</button><div class="mapMenuHeading">View and measurements</div><button class="btn mapMobileFit" type="button" onclick="fitActiveMapAssignments()">Fit assignments</button><button data-live-map class="btn" data-map-tool="measureDistance" aria-pressed="false" onclick="startMeasurement('measureDistance')">Measure distance</button><button data-live-map class="btn" data-map-tool="measureArea" aria-pressed="false" onclick="startMeasurement('measureArea')">Measure area</button><button class="btn" type="button" onclick="mapHome()">Fit all features</button><button class="btn" id="expandMapButton" type="button" aria-pressed="false" onclick="toggleExpandedMap()">Expand map</button><button class="btn" id="mapPreviewToggle" type="button" onclick="toggleSavedMapPreview()" aria-pressed="false">Grid preview</button><button class="btn" type="button" onclick="saveMapViewpoint()">Save view</button><div class="mapBasemapMenu"><label><span>Basemap</span><select id="baseSelect" class="field" onchange="setBasemap(this.value)"><option value="esri">Esri Streets</option><option value="usgs">USGS Topographic</option><option value="imagery">Esri World Imagery</option><option value="terrain">Esri Terrain</option><option value="none">No tiles / grid</option></select></label></div><div class="mapCoordinateMenu"><label><span>Latitude</span><input id="mapLat" class="field" type="number" step="any" placeholder="38.0000"></label><label><span>Longitude</span><input id="mapLng" class="field" type="number" step="any" placeholder="-121.0000"></label><button class="btn" onclick="goToCoordinates()">Go to coordinates</button></div></div></details><button class="btn" id="resumeMapDraft" type="button" onclick="resumeWorkspaceDrawing()" hidden>Resume map draft</button><input id="geojsonUpload" type="file" accept=".geojson,.json,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml" onchange="importMapGeoJSON(this)" hidden></div><div class="mapCoverage" id="mapCoverage" aria-label="Visible map assignments"></div>
 <div class="mapframe"><div class="maptools" id="mapToolCommands" hidden><span class="small" id="activeMapTool" hidden></span><button id="mapUndoVertex" hidden class="btn" onclick="undoDrawVertex()">Undo vertex</button><button id="mapFinishTool" hidden class="btn" onclick="finishDraw()">Finish</button><button id="mapCancelTool" hidden class="btn" onclick="cancelDraw()">Cancel</button></div><div id="map"></div><canvas id="offlineMapPreview" role="img" aria-label="Incident grid map. Select a location on the grid or use the map locations list." onclick="pickGridMapLocation(event)" hidden></canvas><div class="mapstatus" id="mapStatus">Select a map location to review assignments.</div><div class="mapcoords" id="mapCoords">Move over the map for coordinates</div></div><div class="mapFootnote">PNG exports are framed around visible incident features, or the GIS layers if no incident features are visible. GeoJSON exports include all saved geometry. Coordinates are WGS84.</div></div><aside class="mapInspector" id="mapLocationSidebar" aria-labelledby="mapInspectorTitle" hidden>
   <div class="ch"><h3 id="mapInspectorTitle">Map locations</h3></div>
   <div class="mapInspectorBody">
@@ -2359,8 +2377,28 @@ function renderDashboardBasemap(frame,scope,base) {
   load(0);
 }
 
-const dashboardMapCamera={scope:'',base:null,fit:null,view:null,pointerMoved:false};
+const dashboardMapCamera={scope:'',base:null,fit:null,view:null,labels:[],pointerMoved:false};
 let dashboardMapTileTimer=0;
+
+function paintDashboardMapLabels() {
+  const {fit,view,labels}=dashboardMapCamera;
+  if (!view || !fit) return;
+  const rect=$('dashboardMapPreview').getBoundingClientRect();
+  const pixelsPerUnit=Math.min(rect.width/view.width,rect.height/view.height);
+  if (!pixelsPerUnit) return;
+  const zoom=fit.width/view.width;
+  const fontPixels=Math.max(9.5,11.5-Math.abs(Math.log2(zoom)));
+  const scale=fontPixels/(11*pixelsPerUnit);
+  const inset=3/pixelsPerUnit, right=view.x+view.width, bottom=view.y+view.height;
+  $('dashboardMapLabels').innerHTML=labels.filter(({x,y})=>x>=view.x && x<=right && y>=view.y && y<=bottom)
+    .map(({x,y,label,width})=>{
+      const left=Math.max(view.x+inset,Math.min(right-width*scale-inset,x+6*scale));
+      const top=Math.max(view.y+inset,Math.min(bottom-18*scale-inset,y-21*scale));
+      return `<g transform="translate(${left} ${top}) scale(${scale})">
+        <rect width="${width}" height="18" fill="white" stroke="#9ca8ad"/>
+        <text x="5" y="12" font-family="Arial" font-size="11" fill="#000">${esc(label)}</text></g>`;
+    }).join('');
+}
 
 function refreshDashboardMapTiles() {
   const {scope,base,view}=dashboardMapCamera;
@@ -2386,6 +2424,7 @@ function paintDashboardMapCamera(immediate=false) {
   view.y=(centerY-base.worldTop)*base.scale-view.height/2;
   $('dashboardMapPreview').setAttribute('viewBox',[view.x,view.y,view.width,view.height].join(' '));
   $('dashboardMapZoom').textContent=Math.round(100*base.width/view.width)+'%';
+  paintDashboardMapLabels();
   if (immediate) {
     clearTimeout(dashboardMapTileTimer);
     dashboardMapTileTimer=0;
@@ -2424,7 +2463,9 @@ function installDashboardMapCamera() {
   const preview=$('dashboardMapPreview');
   bindDashboardPanZoom(preview,dashboardMapCamera,paintDashboardMapCamera,zoomDashboardMapAt);
   const refreshIfVisible=()=>{
-    if ($('overview').classList.contains('active') && !preview.hidden) refreshDashboardMapTiles();
+    if (!$('overview').classList.contains('active') || preview.hidden) return;
+    refreshDashboardMapTiles();
+    paintDashboardMapLabels();
   };
   if (typeof window.ResizeObserver==='function') new window.ResizeObserver(refreshIfVisible).observe(preview);
   else window.addEventListener('resize',refreshIfVisible);
@@ -2461,6 +2502,7 @@ function renderDashboardMap(incident,saved,geography) {
     dashboardMapCamera.scope='';
     dashboardMapCamera.base=null;
     dashboardMapCamera.view=null;
+    dashboardMapCamera.labels=[];
     clearTimeout(dashboardMapTileTimer);
     dashboardMapTileTimer=0;
     dashboardBasemapKey='';
@@ -2468,6 +2510,7 @@ function renderDashboardMap(incident,saved,geography) {
     dashboardBasemapRequest=null;
     $('dashboardMapTiles').replaceChildren();
     $('dashboardMapFeatures').replaceChildren();
+    $('dashboardMapLabels').replaceChildren();
     return;
   }
 
@@ -2481,28 +2524,30 @@ function renderDashboardMap(incident,saved,geography) {
     return [width/2+(x-center[0])*factor,height/2+(y-center[1])*factor];
   };
   const frame={x:0,y:0,width,height,scale:factor,worldLeft:center[0]-width/(2*factor),worldTop:center[1]-height/(2*factor)};
+  dashboardMapCamera.labels=data.incidentFeatures.filter(feature=>counts.has(feature.properties.id)).slice(0,6).flatMap(feature=>{
+    const bounds=mapFeatureBBox([feature]);
+    if (!bounds) return [];
+    const [x,y]=point([(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2]);
+    const name=String(feature.properties.label || 'Location');
+    const label=(name.length>28?name.slice(0,27).trimEnd()+'…':name)+' · '+counts.get(feature.properties.id);
+    return [{x,y,label,width:Math.min(196,label.length*6+12)}];
+  });
   const scope=[incident.id,saved.id,...extent].join('|');
   if (dashboardMapCamera.scope!==scope) {
     dashboardMapCamera.scope=scope;
     dashboardMapCamera.base=frame;
     dashboardMapCamera.fit={x:0,y:0,width,height};
     fitDashboardMap();
-  } else refreshDashboardMapTiles();
+  } else {
+    refreshDashboardMapTiles();
+    paintDashboardMapLabels();
+  }
   const draw=(feature,defaultColor)=>{
     const color=/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(feature.properties?.color || '')?feature.properties.color:defaultColor;
     return dashboardMapShape(feature.geometry,point,color);
   };
-  const labels=data.incidentFeatures.filter(feature=>counts.has(feature.properties.id)).slice(0,6).map(feature=>{
-    const bounds=mapFeatureBBox([feature]);
-    const [x,y]=point([(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2]);
-    const label=String(feature.properties.label || 'Location').slice(0,28)+' · '+counts.get(feature.properties.id);
-    const boxWidth=Math.min(196,label.length*6+12);
-    const left=Math.max(4,Math.min(width-boxWidth-4,x+7)),top=Math.max(4,Math.min(height-24,y-21));
-    return `<g><rect x="${left}" y="${top}" width="${boxWidth}" height="18" fill="white" stroke="#9ca8ad"/>
-      <text x="${left+5}" y="${top+12}" font-family="Arial" font-size="11" fill="#000">${esc(label)}</text></g>`;
-  });
   $('dashboardMapFeatures').innerHTML=data.layerFeatures.map(feature=>draw(feature,'#776198')).join('')+
-    data.incidentFeatures.map(feature=>draw(feature,'#176b87')).join('')+labels.join('');
+    data.incidentFeatures.map(feature=>draw(feature,'#176b87')).join('');
 }
 
 const dashboardOrgExpansion = new Map();
