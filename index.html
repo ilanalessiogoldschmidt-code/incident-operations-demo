@@ -266,6 +266,10 @@ main{display:flex;flex-direction:column}
 .siteFooter .audit{border-top:0;margin:0;padding:0;font-size:11px;line-height:1.45}
 .siteCredit{text-align:right;font-size:12px;line-height:1.5;color:#405767;overflow-wrap:anywhere}
 .siteCredit a{color:#145c76}
+@media(max-width:620px),(max-width:900px) and (pointer:coarse){
+  .siteFooter{justify-content:flex-end}
+  .siteFooter .audit,.siteFooter .siteContact{display:none}
+}
 :focus-visible{outline:2px solid #176b87;outline-offset:2px}
 .topbar :focus-visible,.mh :focus-visible{outline-color:#9cdbf0}
 .scrollx table{min-width:100%}
@@ -501,6 +505,7 @@ th[aria-sort="descending"] .sortHeading::after{content:" ↓"}
 #mapview .maptools button{white-space:normal;text-align:left}
 #mapview .mapWorkspaceHead{gap:7px 14px}
 #mapview .mapstatus{overflow-wrap:anywhere}
+#mapStatus:empty{display:none}
 @media(max-width:620px){
   #mapview .mapManager select,#mapview .mapNavigation select{font-size:16px}
   #mapview .mapstatus,#mapview .mapcoords{font-size:11px}
@@ -677,6 +682,10 @@ main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:no
 .dashboardOrgHeader .dashboardPreviewLink::after,.dashboardMapCard .dashboardPreviewLink::after{content:none}
 .dashboardMap #dashboardMapPreview{cursor:grab;touch-action:none;user-select:none}
 .dashboardMap #dashboardMapPreview.panning{cursor:grabbing}
+#dashboardMapFeatures circle{r:var(--dashboard-marker-radius,4px)}
+#dashboardMapFeatures circle,#dashboardMapFeatures path{
+  vector-effect:non-scaling-stroke;stroke-width:var(--dashboard-mark-stroke,1.5px)
+}
 .dashboardSvgOrgNode rect{fill:#fff;stroke:#a3b9c4;stroke-width:1}
 .dashboardSvgOrgNode[role="button"]{cursor:pointer}
 .dashboardSvgOrgNode[role="button"]:hover rect,.dashboardSvgOrgNode[role="button"]:focus-visible rect{stroke:#176b87;stroke-width:2;fill:#eef6f9}
@@ -926,7 +935,7 @@ main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:no
 <div class="mapManager mapCommandBar"><label class="mapSelectGroup"><span>Saved map</span><select id="mapSelect" class="field" aria-label="Saved map" onchange="activateSavedMap(this.value)"></select></label><button class="btn mapFitButton" onclick="fitActiveMapAssignments()">Fit assignments</button><details class="rowMenu commandMenu mapToolMenu"><summary class="btn" aria-label="Add planning markup"><span class="mapWideLabel">Add planning markup</span><span class="mapCompactLabel" aria-hidden="true">Markup</span></summary><div class="rowMenuItems"><button data-live-map class="btn primary" data-map-tool="pin" aria-pressed="false" onclick="setDraw('pin')">＋ Point</button><button data-live-map class="btn" data-map-tool="annotation" aria-pressed="false" onclick="setDraw('annotation')">＋ Annotation</button><button data-live-map class="btn" data-map-tool="polygon" aria-pressed="false" onclick="setDraw('polygon')">Polygon</button><button data-live-map class="btn" data-map-tool="line" aria-pressed="false" onclick="setDraw('line')">Line</button><button class="btn" type="button" id="newCoordinateFeature" onclick="beginGeometryEdit()">＋ Enter coordinates</button></div></details><button class="btn" id="mapLocationsToggle" type="button" aria-expanded="false" aria-controls="mapLocationSidebar" onclick="toggleMapLocations()">Locations</button>
 <details class="rowMenu commandMenu mapViewMenu"><summary class="btn" aria-label="Map options"><span class="mapWideLabel">Map options</span><span class="mapCompactLabel" aria-hidden="true">Options</span></summary><div class="rowMenuItems">
 <div class="mapMenuHeading">Saved map</div><button class="btn primary" onclick="createSavedMap()">＋ New map</button><button class="btn" onclick="duplicateSavedMap()">Duplicate</button><button class="btn" onclick="renameSavedMap()">Rename</button><button class="btn" onclick="deleteSavedMap()">Delete map</button><button class="btn inlineUndo" type="button" data-workspace-undo aria-keyshortcuts="Meta+Z Control+Z" onclick="undoWorkspace()" disabled>↶ Undo</button><div class="mapMenuHeading">Import and export</div><button class="btn" onclick="exportCurrentMapImage(this)">Export map PNG</button><button class="btn" onclick="exportCurrentMapGeoJSON()">Export GeoJSON</button><button class="btn" onclick="exportCurrentMapKML()">Export KML</button><button class="btn" onclick="$('geojsonUpload').click()">Import GIS layer</button><div class="mapMenuHeading">View and measurements</div><button class="btn mapMobileFit" type="button" onclick="fitActiveMapAssignments()">Fit assignments</button><button data-live-map class="btn" data-map-tool="measureDistance" aria-pressed="false" onclick="startMeasurement('measureDistance')">Measure distance</button><button data-live-map class="btn" data-map-tool="measureArea" aria-pressed="false" onclick="startMeasurement('measureArea')">Measure area</button><button class="btn" type="button" onclick="mapHome()">Fit all features</button><button class="btn" id="expandMapButton" type="button" aria-pressed="false" onclick="toggleExpandedMap()">Expand map</button><button class="btn" id="mapPreviewToggle" type="button" onclick="toggleSavedMapPreview()" aria-pressed="false">Grid preview</button><button class="btn" type="button" onclick="saveMapViewpoint()">Save view</button><div class="mapBasemapMenu"><label><span>Basemap</span><select id="baseSelect" class="field" onchange="setBasemap(this.value)"><option value="esri">Esri Streets</option><option value="usgs">USGS Topographic</option><option value="imagery">Esri World Imagery</option><option value="terrain">Esri Terrain</option><option value="none">No tiles / grid</option></select></label></div><div class="mapCoordinateMenu"><label><span>Latitude</span><input id="mapLat" class="field" type="number" step="any" placeholder="38.0000"></label><label><span>Longitude</span><input id="mapLng" class="field" type="number" step="any" placeholder="-121.0000"></label><button class="btn" onclick="goToCoordinates()">Go to coordinates</button></div></div></details><button class="btn" id="resumeMapDraft" type="button" onclick="resumeWorkspaceDrawing()" hidden>Resume map draft</button><input id="geojsonUpload" type="file" accept=".geojson,.json,.kml,application/geo+json,application/json,application/vnd.google-earth.kml+xml" onchange="importMapGeoJSON(this)" hidden></div><div class="mapCoverage" id="mapCoverage" aria-label="Visible map assignments"></div>
-<div class="mapframe"><div class="maptools" id="mapToolCommands" hidden><span class="small" id="activeMapTool" hidden></span><button id="mapUndoVertex" hidden class="btn" onclick="undoDrawVertex()">Undo vertex</button><button id="mapFinishTool" hidden class="btn" onclick="finishDraw()">Finish</button><button id="mapCancelTool" hidden class="btn" onclick="cancelDraw()">Cancel</button></div><div id="map"></div><canvas id="offlineMapPreview" role="img" aria-label="Incident grid map. Select a location on the grid or use the map locations list." onclick="pickGridMapLocation(event)" hidden></canvas><div class="mapstatus" id="mapStatus">Select a map location to review assignments.</div><div class="mapcoords" id="mapCoords">Move over the map for coordinates</div></div><div class="mapFootnote">PNG exports are framed around visible incident features, or the GIS layers if no incident features are visible. GeoJSON exports include all saved geometry. Coordinates are WGS84.</div></div><aside class="mapInspector" id="mapLocationSidebar" aria-labelledby="mapInspectorTitle" hidden>
+<div class="mapframe"><div class="maptools" id="mapToolCommands" hidden><span class="small" id="activeMapTool" hidden></span><button id="mapUndoVertex" hidden class="btn" onclick="undoDrawVertex()">Undo vertex</button><button id="mapFinishTool" hidden class="btn" onclick="finishDraw()">Finish</button><button id="mapCancelTool" hidden class="btn" onclick="cancelDraw()">Cancel</button></div><div id="map"></div><canvas id="offlineMapPreview" role="img" aria-label="Incident grid map. Select a location on the grid or use the map locations list." onclick="pickGridMapLocation(event)" hidden></canvas><div class="mapstatus" id="mapStatus" role="status"></div><div class="mapcoords" id="mapCoords">Move over the map for coordinates</div></div><div class="mapFootnote">PNG exports are framed around visible incident features, or the GIS layers if no incident features are visible. GeoJSON exports include all saved geometry. Coordinates are WGS84.</div></div><aside class="mapInspector" id="mapLocationSidebar" aria-labelledby="mapInspectorTitle" hidden>
   <div class="ch"><h3 id="mapInspectorTitle">Map locations</h3></div>
   <div class="mapInspectorBody">
     
@@ -1099,6 +1108,7 @@ main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:no
         <button class="btn" type="button" onclick="orgFit()">Fit</button>
       </div>
     <details class="rowMenu commandMenu"><summary class="btn">Chart actions</summary><div class="rowMenuItems">
+      <button class="btn" type="button" onclick="exportOrgChart(this)">Export chart PNG</button>
       <button class="btn" type="button" id="orgMoveBranches" aria-pressed="false" onclick="toggleOrgBranchDragging()">Move whole branches</button>
       <button class="btn" type="button" onclick="collapseOrgBranches()">Collapse branches</button>
       <button class="btn" type="button" onclick="expandOrgBranches()">Expand all branches</button>
@@ -1340,7 +1350,7 @@ main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:no
 </div></section>
 <footer class="siteFooter">
   <p class="audit">Single-user demo / fictional Type 2 fire exercise · station and agency names sourced; assignments synthetic / not for operational use</p>
-  <div class="siteCredit"><strong>Created by Ilan Goldschmidt-Meunier</strong><br>Questions? Email me at <a href="mailto:ilan.alessio.goldschmidt@gmail.com">ilan.alessio.goldschmidt@gmail.com</a></div>
+  <div class="siteCredit"><strong>Created by Ilan Goldschmidt-Meunier</strong><div class="siteContact">Questions? Email me at <a href="mailto:ilan.alessio.goldschmidt@gmail.com">ilan.alessio.goldschmidt@gmail.com</a></div></div>
 </footer></main></div>
 
 <div class="modal" id="workspaceTour"><div class="modalbox tourBox" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
@@ -2300,7 +2310,7 @@ function dashboardMapShape(geometry,point,color) {
   if (type==='Point') {
     if (!mapCoordinate(coordinates)) return '';
     const [x,y]=point(coordinates);
-    return `<circle cx="${x}" cy="${y}" r="5" fill="${color}" stroke="#fff" stroke-width="1.5"/>`;
+    return `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="#fff"/>`;
   }
   if (type.startsWith('Multi')) return (coordinates || []).map(item=>dashboardMapShape({type:type.slice(5),coordinates:item},point,color)).join('');
   if (!Array.isArray(coordinates) || !['LineString','Polygon'].includes(type)) return '';
@@ -2310,7 +2320,7 @@ function dashboardMapShape(geometry,point,color) {
     return `${index?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join(' ')+(type==='Polygon'?' Z':'')).join(' ');
   return path ? `<path d="${path}" fill="${type==='Polygon'?color:'none'}" fill-opacity=".14"
-    fill-rule="evenodd" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+    fill-rule="evenodd" stroke="${color}" stroke-linejoin="round" stroke-linecap="round"/>` : '';
 }
 
 let dashboardBasemapKey='';
@@ -2380,7 +2390,7 @@ function renderDashboardBasemap(frame,scope,base) {
 const dashboardMapCamera={scope:'',base:null,fit:null,view:null,labels:[],pointerMoved:false};
 let dashboardMapTileTimer=0;
 
-function paintDashboardMapLabels() {
+function paintDashboardMapSymbols() {
   const {fit,view,labels}=dashboardMapCamera;
   if (!view || !fit) return;
   const rect=$('dashboardMapPreview').getBoundingClientRect();
@@ -2389,6 +2399,9 @@ function paintDashboardMapLabels() {
   const zoom=fit.width/view.width;
   const fontPixels=Math.max(9.5,11.5-Math.abs(Math.log2(zoom)));
   const scale=fontPixels/(11*pixelsPerUnit);
+  const features=$('dashboardMapFeatures');
+  features.style.setProperty('--dashboard-marker-radius',4*scale+'px');
+  features.style.setProperty('--dashboard-mark-stroke',1.5*fontPixels/11.5+'px');
   const inset=3/pixelsPerUnit, right=view.x+view.width, bottom=view.y+view.height;
   $('dashboardMapLabels').innerHTML=labels.filter(({x,y})=>x>=view.x && x<=right && y>=view.y && y<=bottom)
     .map(({x,y,label,width})=>{
@@ -2424,7 +2437,7 @@ function paintDashboardMapCamera(immediate=false) {
   view.y=(centerY-base.worldTop)*base.scale-view.height/2;
   $('dashboardMapPreview').setAttribute('viewBox',[view.x,view.y,view.width,view.height].join(' '));
   $('dashboardMapZoom').textContent=Math.round(100*base.width/view.width)+'%';
-  paintDashboardMapLabels();
+  paintDashboardMapSymbols();
   if (immediate) {
     clearTimeout(dashboardMapTileTimer);
     dashboardMapTileTimer=0;
@@ -2465,7 +2478,7 @@ function installDashboardMapCamera() {
   const refreshIfVisible=()=>{
     if (!$('overview').classList.contains('active') || preview.hidden) return;
     refreshDashboardMapTiles();
-    paintDashboardMapLabels();
+    paintDashboardMapSymbols();
   };
   if (typeof window.ResizeObserver==='function') new window.ResizeObserver(refreshIfVisible).observe(preview);
   else window.addEventListener('resize',refreshIfVisible);
@@ -2540,7 +2553,7 @@ function renderDashboardMap(incident,saved,geography) {
     fitDashboardMap();
   } else {
     refreshDashboardMapTiles();
-    paintDashboardMapLabels();
+    paintDashboardMapSymbols();
   }
   const draw=(feature,defaultColor)=>{
     const color=/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(feature.properties?.color || '')?feature.properties.color:defaultColor;
@@ -3359,11 +3372,11 @@ function savedMapExportData(saved, {visibleOnly = false} = {}) {
   return {incidentFeatures, layerFeatures};
 }
 
-function downloadSavedMapFile(content, mapName, extension) {
+function downloadNamedFile(content, name, extension) {
   const url = URL.createObjectURL(content);
   const link = document.createElement('a');
   link.href = url;
-  link.download = (mapName.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'') || 'incident-map') + extension;
+  link.download = (name.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'') || 'incident-map') + extension;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
 }
@@ -3375,7 +3388,7 @@ function exportCurrentMapGeoJSON() {
   const features = [...incidentFeatures,...layerFeatures], bbox = mapFeatureBBox(features);
   if (!bbox) return toast('Add a map feature or GIS layer before exporting.');
   const file = new Blob([JSON.stringify({type:'FeatureCollection',bbox,features},null,2)],{type:'application/geo+json'});
-  downloadSavedMapFile(file,saved.name,'.geojson');
+  downloadNamedFile(file,saved.name,'.geojson');
 }
 
 function projectSavedMapPoint([lng,lat]) {
@@ -3406,10 +3419,11 @@ function drawImageMapGeometry(ctx, frame, geometry, props, overlay) {
     return;
   }
   ctx.save();
+  const symbolScale=frame.symbolScale ?? 1;
   const color = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(props.color || '') ? props.color : overlay ? '#684996' : '#185d7d';
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
-  ctx.lineWidth = overlay ? 2 : 4;
+  ctx.lineWidth = (overlay ? 2 : 4)*symbolScale;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   function trace(line, close) {
@@ -3425,10 +3439,10 @@ function drawImageMapGeometry(ctx, frame, geometry, props, overlay) {
     if (!mapCoordinate(coordinates)) return;
     const [x,y] = frame.point(coordinates);
     ctx.beginPath();
-    ctx.arc(x,y,overlay ? 5 : 8,0,Math.PI*2);
+    ctx.arc(x,y,(overlay ? 5 : 8)*symbolScale,0,Math.PI*2);
     ctx.fill();
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2*symbolScale;
     ctx.stroke();
   }
   function line(coordinates) {
@@ -3608,7 +3622,7 @@ async function exportCurrentMapImage(button) {
     paintSavedMapImage(canvas,title,saved,data,bounds,frame,tiles);
     const file = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
     if (!file) throw new Error('Could not create the map image.');
-    downloadSavedMapFile(file,saved.name,'.png');
+    downloadNamedFile(file,saved.name,'.png');
     toast(tiles.length || saved.basemap === 'none' ? 'Map image exported' : 'Map image exported with grid background');
   } catch (error) {
     toast(error.message || 'Could not export the map image.');
@@ -3760,7 +3774,7 @@ function exportCurrentMapKML() {
   if (!placemarks.length) return toast('Show a feature or GIS layer before exporting KML.');
   const xml = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+
     esc(saved.name)+'</name>'+placemarks.join('')+'</Document></kml>';
-  downloadSavedMapFile(new Blob([xml],{type:'application/vnd.google-earth.kml+xml'}),saved.name,'.kml');
+  downloadNamedFile(new Blob([xml],{type:'application/vnd.google-earth.kml+xml'}),saved.name,'.kml');
 }
 
 function validGeoJSON(value) {
@@ -4482,6 +4496,89 @@ function paintOrgConnectors() {
   drawOrgConnectors(svg);
 }
 
+function paintOrgExportText(ctx,element,cardRect,x,y,zoom) {
+  const text=element.textContent.trim().replace(/^[▸▾]\s*/,'');
+  if (!text) return;
+  const rect=element.getBoundingClientRect(), style=getComputedStyle(element);
+  const paddingLeft=parseFloat(style.paddingLeft)||0, paddingRight=parseFloat(style.paddingRight)||0;
+  const left=x+(rect.left-cardRect.left)/zoom+paddingLeft;
+  let top=y+(rect.top-cardRect.top)/zoom+(parseFloat(style.paddingTop)||0);
+  const width=Math.max(1,rect.width/zoom-paddingLeft-paddingRight+1);
+  const lineHeight=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.25;
+  ctx.font=style.fontWeight+' '+style.fontSize+' Arial, sans-serif';
+  ctx.fillStyle=style.color;
+  let line='';
+  for (const word of text.split(/\s+/)) {
+    const combined=line ? line+' '+word : word;
+    if (line && ctx.measureText(combined).width>width) {
+      ctx.fillText(line,left,top,width);
+      top+=lineHeight;
+      line=word;
+    } else line=combined;
+  }
+  if (line) ctx.fillText(line,left,top,width);
+}
+
+async function exportOrgChart(button) {
+  const incident=current(), bounds=orgCanvasSize();
+  if (!incident || !bounds.width || !$('organization').classList.contains('active')) return;
+  if (button) button.disabled=true;
+  try {
+    const header=64, width=Math.max(400,bounds.width),height=bounds.height+header;
+    const scale=Math.min(2,4096/width,4096/height,Math.sqrt(12000000/(width*height)));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(width*scale);
+    canvas.height=Math.ceil(height*scale);
+    const ctx=canvas.getContext('2d');
+    if (!ctx) throw new Error('The browser could not create the chart image.');
+    ctx.scale(scale,scale);
+    ctx.fillStyle='#f6f8f9';
+    ctx.fillRect(0,0,width,height);
+    ctx.fillStyle='#17374e';
+    ctx.fillRect(0,0,width,header);
+    ctx.fillStyle='#fff';
+    ctx.textBaseline='top';
+    ctx.font='700 20px Arial, sans-serif';
+    ctx.fillText(incident.name,20,12,width-40);
+    ctx.font='12px Arial, sans-serif';
+    ctx.fillText('ICS Organization · Operational period '+(incident.periodNumber||'01'),20,39,width-40);
+    ctx.translate((width-bounds.width)/2-bounds.left,header-bounds.top);
+    paintOrgConnectors();
+    ctx.strokeStyle='#5a7787';
+    ctx.lineWidth=1.45;
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    for (const path of $('orgChart').querySelectorAll('.orgConnectorSvg path')) {
+      ctx.stroke(new Path2D(path.getAttribute('d')));
+    }
+    const chartZoom=$('orgViewport').clientWidth/orgChartCamera.view.width;
+    for (const box of orgChartState.boxes.values()) {
+      const x=box.x+box.dx,y=box.y+box.dy;
+      const card=box.element.firstElementChild, rect=card.getBoundingClientRect(), style=getComputedStyle(card);
+      ctx.fillStyle=style.backgroundColor;
+      ctx.fillRect(x,y,box.width,box.cardHeight);
+      ctx.strokeStyle=style.borderTopColor;
+      ctx.strokeRect(x+.5,y+.5,box.width-1,box.cardHeight-1);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x,y,box.width,box.cardHeight);
+      ctx.clip();
+      for (const element of card.querySelectorAll('.orgCardHeader strong,.orgAssignee,.orgMeta,.orgNote,.orgBranchToggle[aria-expanded="false"]')) {
+        paintOrgExportText(ctx,element,rect,x,y,chartZoom);
+      }
+      ctx.restore();
+    }
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if (!blob) throw new Error('The browser could not save the chart image.');
+    downloadNamedFile(blob,incident.name+' organization chart','.png');
+    toast('Organization chart exported');
+  } catch (error) {
+    toast(error.message || 'Could not export the organization chart.');
+  } finally {
+    if (button) button.disabled=false;
+  }
+}
+
 function queueOrgConnectors() {
   if (orgConnectorFrame) return;
   orgConnectorFrame=requestAnimationFrame(()=>{
@@ -4861,7 +4958,7 @@ const baseOptions={
 };
 let map,tiles,activeBasemap,featureLayers={},geoJSONLayers={},drawMode=null,drawIncidentId=null,locatorMarker=null,draftPoints=[],draftLayer=null;
 
-function initMap(){if(!window.L)return;$('mapStatus').textContent='Map library loaded. If tiles are blocked, switch basemap or use no tiles/grid.';map=L.map('map',{maxZoom:mapDisplayMaxZoom,zoomAnimation:false}).setView([39.5,-98.35],4);setBasemap(currentMap()?.basemap||'esri');L.control.scale({imperial:true,metric:true,position:'bottomleft'}).addTo(map);map.on('mousemove',e=>{let c=$('mapCoords');if(c)c.textContent=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)} · WGS84`});map.on('click',e=>{if(!drawMode)return;if(!['measureDistance','measureArea'].includes(drawMode)&&!requirePermission('map')){cancelDraw();return;}if(drawMode==='pin'||drawMode==='annotation'){let f={id:newRecordId(),type:drawMode,label:drawMode==='annotation'?'New annotation':'New map pin',kind:drawMode==='annotation'?'Annotation':'Other',lat:e.latlng.lat,lng:e.latlng.lng,status:'Needs verification',color:'#176b87',source:'Field observation',notes:'',when:nowLocal(),timeZone:localTimeZone(),draft:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};current().features.push(f);drawMode=null;updateMapToolState();drawIncidentId=null;map.getContainer().style.cursor='';editFeature(f.id);queueWorkspaceAutosave();return}draftPoints.push([e.latlng.lat,e.latlng.lng]);redrawDraft();queueWorkspaceAutosave();refreshUndoControls()})}function setBasemap(key){if(!map)return;activeBasemap=key;if(tiles)map.removeLayer(tiles);$('baseSelect').value=key;let m=currentMap();if(m&&m.basemap!==key&&canEdit('map')){m.basemap=key;m.updatedAt=new Date().toISOString();saveState(false)}if(key==='none'){tiles=null;$('mapStatus').textContent='No tile source selected. Use coordinate grid and incident features.';return}let src=baseOptions[key];if(!src){$('mapStatus').textContent='Basemap is unavailable · choose another source or use no tiles / grid.';return}let layer=L.tileLayer(src[0],{maxZoom:mapDisplayMaxZoom,maxNativeZoom:src[2],keepBuffer:3,attribution:src[1]});tiles=layer.addTo(map);let didFallback=false;layer.on('tileerror',()=>{if(didFallback)return;didFallback=true;$('mapStatus').textContent='Basemap tiles were blocked or unavailable (HTTP 403 is possible) · choose another source or use no tiles / grid.'})}function startMeasurement(mode){setDraw(mode)}function setDraw(t){if(mapGeometryEdit)closeGeometryEdit(true);if(!map)return toast('Interactive drawing requires the map library.');if(!['measureDistance','measureArea'].includes(t)&&!requirePermission('map'))return;discardWorkspaceDraft(mapDrawingDraftId());drawMode=t;drawIncidentId=current().id;draftPoints=[];map.closePopup?.();updateMapToolState();refreshMapDraftButton();if(draftLayer){map.removeLayer(draftLayer);draftLayer=null}$('mapStatus').textContent=t==='annotation'?'Click the map to place an annotation':t==='pin'?'Point mode · click to place a labeled point':t==='measureDistance'?'Measure distance · click two or more points, then Finish':'Drawing '+t+' · click map to add vertices, then Finish';map?.getContainer().style.setProperty('cursor','crosshair')}function redrawDraft(){updateMapToolState();if(draftLayer)map?.removeLayer(draftLayer);draftLayer=null;if(!map||!drawMode||drawMode==='pin'||!draftPoints.length)return;draftLayer=['polygon','measureArea'].includes(drawMode)?L.polygon(draftPoints,{color:'#176b87',fillOpacity:.2,dashArray:'5 4'}).addTo(map):L.polyline(draftPoints,{color:'#b77912',weight:4,dashArray:'5 4'}).addTo(map);$('mapStatus').textContent=`${drawMode} drawing · ${draftPoints.length} vertices · Undo removes last point · select Finish to save`;}function undoDrawVertex(){if(!drawMode||drawMode==='pin'||!draftPoints.length)return;draftPoints.pop();if(!draftPoints.length)discardWorkspaceDraft(mapDrawingDraftId());redrawDraft();queueWorkspaceAutosave();refreshUndoControls();if(!draftPoints.length)$('mapStatus').textContent=`${drawMode} drawing · click map to add vertices`; }function goToCoordinates(){if(!map)return;let latitude=$('mapLat').value.trim(),longitude=$('mapLng').value.trim(),lat=Number(latitude),lng=Number(longitude);if(!latitude||!longitude||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return toast('Enter latitude from -90 to 90 and longitude from -180 to 180.');map.setView([lat,lng],14);if(locatorMarker)map.removeLayer(locatorMarker);locatorMarker=L.circleMarker([lat,lng],{radius:8,color:'#b77912',fillColor:'#fff',fillOpacity:1,weight:3}).addTo(map).bindPopup(`Coordinate reference<br>${lat.toFixed(5)}, ${lng.toFixed(5)}`).openPopup()}function finishDraw(){if(!drawMode||drawMode==='pin'||drawMode==='annotation')return;if(['measureDistance','measureArea'].includes(drawMode)){let mode=drawMode,min=mode==='measureArea'?3:2;if(draftPoints.length<min)return toast(`Add at least ${min} point${min===1?'':'s'} before measuring.`);let rad=Math.PI/180,R=6371008.8,result;if(mode==='measureDistance'){let meters=0;for(let n=1;n<draftPoints.length;n++){let [a,b]=draftPoints[n-1],[c,d]=draftPoints[n],h=Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;meters+=2*R*Math.asin(Math.sqrt(h))}result=`${(meters/1000).toFixed(2)} km · ${(meters/1609.344).toFixed(2)} mi`}else{let area=0;for(let n=0;n<draftPoints.length;n++){let [a,b]=draftPoints[n],[c,d]=draftPoints[(n+1)%draftPoints.length];area+=(d-b)*rad*(2+Math.sin(a*rad)+Math.sin(c*rad))}area=Math.abs(area*R*R/2);result=`${(area/1000000).toFixed(3)} km² · ${(area/4046.856).toFixed(1)} acres`}if(draftLayer)map.removeLayer(draftLayer);draftLayer=null;draftPoints=[];drawMode=null;updateMapToolState();drawIncidentId=null;map?.getContainer().style.setProperty('cursor','');$('mapStatus').textContent=`Measurement · ${result} · WGS84 spherical estimate`;toast(`Measurement: ${result}`);return}if(!requirePermission('map'))return;if(draftPoints.length<(drawMode==='polygon'?3:2)){toast('Add more vertices before finishing');return}let f={id:newRecordId(),type:drawMode,label:'New '+drawMode,kind:drawMode==='polygon'?'Incident Perimeter':'Route / Boundary',points:[...draftPoints],status:'Proposed',color:'#176b87',source:'Field observation',notes:'',when:nowLocal(),timeZone:localTimeZone(),draft:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};let origin=state.incidents.find(x=>x.id===drawIncidentId&&!x.archived);if(!origin||state.active!==drawIncidentId){toast('Drawing incident is no longer active. Drawing cancelled.');cancelDraw();return}origin.features.push(f);discardWorkspaceDraft(mapDrawingDraftId());queueWorkspaceAutosave();if(draftLayer)map.removeLayer(draftLayer);draftLayer=null;draftPoints=[];drawMode=null;updateMapToolState();drawIncidentId=null;map?.getContainer().style.setProperty('cursor','');editFeature(f.id)}function cancelDraw(keepDraft=false){if(keepDraft)captureWorkspaceDrawing();else if(drawMode)discardWorkspaceDraft(mapDrawingDraftId());drawMode=null;updateMapToolState();drawIncidentId=null;draftPoints=[];refreshMapDraftButton();if(draftLayer)map.removeLayer(draftLayer);draftLayer=null;if(map)map.getContainer().style.setProperty('cursor','');$('mapStatus').textContent='Drawing cancelled.';queueWorkspaceAutosave();refreshUndoControls()}function selectFeatureValue(id,value) {
+function initMap(){if(!window.L)return;$('mapStatus').textContent='';map=L.map('map',{maxZoom:mapDisplayMaxZoom,zoomAnimation:false}).setView([39.5,-98.35],4);setBasemap(currentMap()?.basemap||'esri');L.control.scale({imperial:true,metric:true,position:'bottomleft'}).addTo(map);map.on('mousemove',e=>{let c=$('mapCoords');if(c)c.textContent=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)} · WGS84`});map.on('click',e=>{if(!drawMode)return;if(!['measureDistance','measureArea'].includes(drawMode)&&!requirePermission('map')){cancelDraw();return;}if(drawMode==='pin'||drawMode==='annotation'){let f={id:newRecordId(),type:drawMode,label:drawMode==='annotation'?'New annotation':'New map pin',kind:drawMode==='annotation'?'Annotation':'Other',lat:e.latlng.lat,lng:e.latlng.lng,status:'Needs verification',color:'#176b87',source:'Field observation',notes:'',when:nowLocal(),timeZone:localTimeZone(),draft:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};current().features.push(f);drawMode=null;updateMapToolState();drawIncidentId=null;map.getContainer().style.cursor='';editFeature(f.id);queueWorkspaceAutosave();return}draftPoints.push([e.latlng.lat,e.latlng.lng]);redrawDraft();queueWorkspaceAutosave();refreshUndoControls()})}function setBasemap(key){if(!map)return;activeBasemap=key;if(tiles)map.removeLayer(tiles);$('baseSelect').value=key;let m=currentMap();if(m&&m.basemap!==key&&canEdit('map')){m.basemap=key;m.updatedAt=new Date().toISOString();saveState(false)}if(key==='none'){tiles=null;$('mapStatus').textContent='No tile source selected. Use coordinate grid and incident features.';return}let src=baseOptions[key];if(!src){$('mapStatus').textContent='Basemap is unavailable · choose another source or use no tiles / grid.';return}let layer=L.tileLayer(src[0],{maxZoom:mapDisplayMaxZoom,maxNativeZoom:src[2],keepBuffer:3,attribution:src[1]});tiles=layer.addTo(map);let didFallback=false;layer.on('tileerror',()=>{if(tiles!==layer||didFallback)return;didFallback=true;$('mapStatus').textContent='Basemap tiles were blocked or unavailable (HTTP 403 is possible) · choose another source or use no tiles / grid.'})}function startMeasurement(mode){setDraw(mode)}function setDraw(t){if(mapGeometryEdit)closeGeometryEdit(true);if(!map)return toast('Interactive drawing requires the map library.');if(!['measureDistance','measureArea'].includes(t)&&!requirePermission('map'))return;discardWorkspaceDraft(mapDrawingDraftId());drawMode=t;drawIncidentId=current().id;draftPoints=[];map.closePopup?.();updateMapToolState();refreshMapDraftButton();if(draftLayer){map.removeLayer(draftLayer);draftLayer=null}$('mapStatus').textContent=t==='annotation'?'Click the map to place an annotation':t==='pin'?'Point mode · click to place a labeled point':t==='measureDistance'?'Measure distance · click two or more points, then Finish':'Drawing '+t+' · click map to add vertices, then Finish';map?.getContainer().style.setProperty('cursor','crosshair')}function redrawDraft(){updateMapToolState();if(draftLayer)map?.removeLayer(draftLayer);draftLayer=null;if(!map||!drawMode||drawMode==='pin'||!draftPoints.length)return;draftLayer=['polygon','measureArea'].includes(drawMode)?L.polygon(draftPoints,{color:'#176b87',fillOpacity:.2,dashArray:'5 4'}).addTo(map):L.polyline(draftPoints,{color:'#b77912',weight:4,dashArray:'5 4'}).addTo(map);$('mapStatus').textContent=`${drawMode} drawing · ${draftPoints.length} vertices · Undo removes last point · select Finish to save`;}function undoDrawVertex(){if(!drawMode||drawMode==='pin'||!draftPoints.length)return;draftPoints.pop();if(!draftPoints.length)discardWorkspaceDraft(mapDrawingDraftId());redrawDraft();queueWorkspaceAutosave();refreshUndoControls();if(!draftPoints.length)$('mapStatus').textContent=`${drawMode} drawing · click map to add vertices`; }function goToCoordinates(){if(!map)return;let latitude=$('mapLat').value.trim(),longitude=$('mapLng').value.trim(),lat=Number(latitude),lng=Number(longitude);if(!latitude||!longitude||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return toast('Enter latitude from -90 to 90 and longitude from -180 to 180.');map.setView([lat,lng],14);if(locatorMarker)map.removeLayer(locatorMarker);locatorMarker=L.circleMarker([lat,lng],{radius:8,color:'#b77912',fillColor:'#fff',fillOpacity:1,weight:3}).addTo(map).bindPopup(`Coordinate reference<br>${lat.toFixed(5)}, ${lng.toFixed(5)}`).openPopup()}function finishDraw(){if(!drawMode||drawMode==='pin'||drawMode==='annotation')return;if(['measureDistance','measureArea'].includes(drawMode)){let mode=drawMode,min=mode==='measureArea'?3:2;if(draftPoints.length<min)return toast(`Add at least ${min} point${min===1?'':'s'} before measuring.`);let rad=Math.PI/180,R=6371008.8,result;if(mode==='measureDistance'){let meters=0;for(let n=1;n<draftPoints.length;n++){let [a,b]=draftPoints[n-1],[c,d]=draftPoints[n],h=Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;meters+=2*R*Math.asin(Math.sqrt(h))}result=`${(meters/1000).toFixed(2)} km · ${(meters/1609.344).toFixed(2)} mi`}else{let area=0;for(let n=0;n<draftPoints.length;n++){let [a,b]=draftPoints[n],[c,d]=draftPoints[(n+1)%draftPoints.length];area+=(d-b)*rad*(2+Math.sin(a*rad)+Math.sin(c*rad))}area=Math.abs(area*R*R/2);result=`${(area/1000000).toFixed(3)} km² · ${(area/4046.856).toFixed(1)} acres`}if(draftLayer)map.removeLayer(draftLayer);draftLayer=null;draftPoints=[];drawMode=null;updateMapToolState();drawIncidentId=null;map?.getContainer().style.setProperty('cursor','');$('mapStatus').textContent=`Measurement · ${result} · WGS84 spherical estimate`;toast(`Measurement: ${result}`);return}if(!requirePermission('map'))return;if(draftPoints.length<(drawMode==='polygon'?3:2)){toast('Add more vertices before finishing');return}let f={id:newRecordId(),type:drawMode,label:'New '+drawMode,kind:drawMode==='polygon'?'Incident Perimeter':'Route / Boundary',points:[...draftPoints],status:'Proposed',color:'#176b87',source:'Field observation',notes:'',when:nowLocal(),timeZone:localTimeZone(),draft:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};let origin=state.incidents.find(x=>x.id===drawIncidentId&&!x.archived);if(!origin||state.active!==drawIncidentId){toast('Drawing incident is no longer active. Drawing cancelled.');cancelDraw();return}origin.features.push(f);discardWorkspaceDraft(mapDrawingDraftId());queueWorkspaceAutosave();if(draftLayer)map.removeLayer(draftLayer);draftLayer=null;draftPoints=[];drawMode=null;updateMapToolState();drawIncidentId=null;map?.getContainer().style.setProperty('cursor','');editFeature(f.id)}function cancelDraw(keepDraft=false){if(keepDraft)captureWorkspaceDrawing();else if(drawMode)discardWorkspaceDraft(mapDrawingDraftId());drawMode=null;updateMapToolState();drawIncidentId=null;draftPoints=[];refreshMapDraftButton();if(draftLayer)map.removeLayer(draftLayer);draftLayer=null;if(map)map.getContainer().style.setProperty('cursor','');$('mapStatus').textContent='Drawing cancelled.';queueWorkspaceAutosave();refreshUndoControls()}function selectFeatureValue(id,value) {
   const select = $(id);
   select.querySelectorAll('[data-saved-option]').forEach(option=>option.remove());
   if (value && !Array.from(select.options).some(option=>option.value===value)) {
@@ -4969,7 +5066,7 @@ function scheduleSavedMapDisplay(fit = false) {
     }
     const wasPreview = $('map').hidden;
     showMapMode(false);
-    if (wasPreview && map) $('mapStatus').textContent = 'Select a map location to review assignments.';
+    if (wasPreview && map) $('mapStatus').textContent = '';
     startVisibleMap();
     if (!map) return;
     try {
@@ -5014,7 +5111,8 @@ function paintLiveMapFeatures() {
   if (!ctx) throw new Error('Map canvas unavailable');
   ctx.setTransform(ratio,0,0,ratio,0,0);
   ctx.clearRect(0,0,width,height);
-  const frame = {x:0,y:0,width,height,point([longitude,latitude]) {
+  const symbolScale=Math.max(.53,.77-Math.max(0,map.getZoom()-11)*.04);
+  const frame = {x:0,y:0,width,height,symbolScale,point([longitude,latitude]) {
     const point = map.latLngToContainerPoint([latitude,longitude]);
     return [point.x,point.y];
   }};
