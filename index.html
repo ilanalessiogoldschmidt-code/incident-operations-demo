@@ -686,6 +686,13 @@ main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:no
 #dashboardMapFeatures circle,#dashboardMapFeatures path{
   vector-effect:non-scaling-stroke;stroke-width:var(--dashboard-mark-stroke,1.5px)
 }
+#dashboardMapFeatures .dashboardMapHit{fill:none;stroke:transparent;stroke-width:18px;pointer-events:stroke}
+.dashboardMapPick{cursor:pointer}
+.dashboardMapPick[aria-pressed="true"] .dashboardMapMark,.dashboardMapPick:focus-visible .dashboardMapMark{stroke:#102a43}
+.dashboardMapDetail{border-top:1px solid #c0cfd6;padding:8px 10px;background:#fff}
+.dashboardMapDetail h4{margin:0;color:var(--navy);font-size:14px}
+.dashboardMapDetailHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dashboardMapDetail .mapLocationPopupActions .btn{min-height:34px}
 .dashboardSvgOrgNode rect{fill:#fff;stroke:#a3b9c4;stroke-width:1}
 .dashboardSvgOrgNode[role="button"]{cursor:pointer}
 .dashboardSvgOrgNode[role="button"]:hover rect,.dashboardSvgOrgNode[role="button"]:focus-visible rect{stroke:#176b87;stroke-width:2;fill:#eef6f9}
@@ -905,9 +912,16 @@ main:has(#overview.active,#mapview.active) [data-open-assignment-map]{display:no
           </div></div>
       </div>
       <div class="dashboardGraphic dashboardMap">
-        <svg id="dashboardMapPreview" viewBox="0 0 640 250" preserveAspectRatio="xMidYMid meet" tabindex="0" role="group" aria-label="Dashboard map. Drag or use arrow keys to pan. Pinch or use zoom controls." hidden><g id="dashboardMapTiles"></g><g id="dashboardMapFeatures"></g><g id="dashboardMapLabels"></g></svg><div class="dashboardMapAttribution" id="dashboardMapAttribution" hidden></div>
+        <svg id="dashboardMapPreview" viewBox="0 0 640 250" preserveAspectRatio="xMidYMid meet" tabindex="0" role="group" aria-label="Dashboard map. Select a feature for details. Drag or use arrow keys to pan." hidden><g id="dashboardMapTiles"></g><g id="dashboardMapFeatures"></g><g id="dashboardMapLabels"></g></svg><div class="dashboardMapAttribution" id="dashboardMapAttribution" hidden></div>
         <p class="small" id="dashboardMapEmpty"></p>
       </div>
+      <section class="dashboardMapDetail" id="dashboardMapDetail" aria-labelledby="dashboardMapDetailTitle" hidden>
+        <div class="dashboardMapDetailHead"><h4 id="dashboardMapDetailTitle" tabindex="-1"></h4>
+          <button class="btn" type="button" onclick="closeDashboardMapDetail()">Close</button></div>
+        <p class="small" id="dashboardMapDetailMeta"></p>
+        <div id="dashboardMapDetailRoster"></div>
+        <div class="mapLocationPopupActions"><button class="btn" id="dashboardOpenMapLocation" type="button" onclick="openDashboardMapLocation()">Open in map</button></div>
+      </section>
     </article>
     <article class="dashboardPreview dashboardRosterCard">
       <div class="dashboardPreviewHeader">
@@ -2310,7 +2324,7 @@ function dashboardMapShape(geometry,point,color) {
   if (type==='Point') {
     if (!mapCoordinate(coordinates)) return '';
     const [x,y]=point(coordinates);
-    return `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="#fff"/>`;
+    return `<circle class="dashboardMapHit" cx="${x}" cy="${y}" r="4"/><circle class="dashboardMapMark" cx="${x}" cy="${y}" r="4" fill="${color}" stroke="#fff"/>`;
   }
   if (type.startsWith('Multi')) return (coordinates || []).map(item=>dashboardMapShape({type:type.slice(5),coordinates:item},point,color)).join('');
   if (!Array.isArray(coordinates) || !['LineString','Polygon'].includes(type)) return '';
@@ -2319,8 +2333,10 @@ function dashboardMapShape(geometry,point,color) {
     const [x,y]=point(coordinate);
     return `${index?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join(' ')+(type==='Polygon'?' Z':'')).join(' ');
-  return path ? `<path d="${path}" fill="${type==='Polygon'?color:'none'}" fill-opacity=".14"
-    fill-rule="evenodd" stroke="${color}" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+  if (!path) return '';
+  const hit=type==='LineString'?`<path class="dashboardMapHit" d="${path}"/>`:'';
+  return hit+`<path class="dashboardMapMark" d="${path}" fill="${type==='Polygon'?color:'none'}" fill-opacity=".14"
+    fill-rule="evenodd" stroke="${color}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
 let dashboardBasemapKey='';
@@ -2388,6 +2404,7 @@ function renderDashboardBasemap(frame,scope,base) {
 }
 
 const dashboardMapCamera={scope:'',base:null,fit:null,view:null,labels:[],pointerMoved:false};
+const dashboardMapSelection={mapKey:'',features:new Map(),selected:''};
 let dashboardMapTileTimer=0;
 
 function paintDashboardMapSymbols() {
@@ -2404,10 +2421,10 @@ function paintDashboardMapSymbols() {
   features.style.setProperty('--dashboard-mark-stroke',1.5*fontPixels/11.5+'px');
   const inset=3/pixelsPerUnit, right=view.x+view.width, bottom=view.y+view.height;
   $('dashboardMapLabels').innerHTML=labels.filter(({x,y})=>x>=view.x && x<=right && y>=view.y && y<=bottom)
-    .map(({x,y,label,width})=>{
+    .map(({x,y,label,width,key})=>{
       const left=Math.max(view.x+inset,Math.min(right-width*scale-inset,x+6*scale));
       const top=Math.max(view.y+inset,Math.min(bottom-18*scale-inset,y-21*scale));
-      return `<g transform="translate(${left} ${top}) scale(${scale})">
+      return `<g class="dashboardMapPick" aria-hidden="true" data-dashboard-map-pick="${esc(key)}" transform="translate(${left} ${top}) scale(${scale})">
         <rect width="${width}" height="18" fill="white" stroke="#9ca8ad"/>
         <text x="5" y="12" font-family="Arial" font-size="11" fill="#000">${esc(label)}</text></g>`;
     }).join('');
@@ -2475,6 +2492,10 @@ function zoomDashboardMapAt(multiplier,anchorX=.5,anchorY=.5) {
 function installDashboardMapCamera() {
   const preview=$('dashboardMapPreview');
   bindDashboardPanZoom(preview,dashboardMapCamera,paintDashboardMapCamera,zoomDashboardMapAt);
+  preview.addEventListener('click',event=>{
+    const key=event.target.closest('[data-dashboard-map-pick]')?.dataset.dashboardMapPick;
+    if (key) selectDashboardMapFeature(key);
+  });
   const refreshIfVisible=()=>{
     if (!$('overview').classList.contains('active') || preview.hidden) return;
     refreshDashboardMapTiles();
@@ -2484,6 +2505,12 @@ function installDashboardMapCamera() {
   else window.addEventListener('resize',refreshIfVisible);
   preview.addEventListener('keydown',event=>{
     if (!dashboardMapCamera.view) return;
+    const key=event.target.closest('[data-dashboard-map-pick]')?.dataset.dashboardMapPick;
+    if (key && ['Enter',' '].includes(event.key)) {
+      event.preventDefault();
+      selectDashboardMapFeature(key);
+      return;
+    }
     const {view}=dashboardMapCamera;
     const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
     if (direction) {
@@ -2499,12 +2526,55 @@ function installDashboardMapCamera() {
   });
 }
 
+function renderDashboardMapDetail() {
+  const {features,selected}=dashboardMapSelection;
+  const feature=features.get(selected);
+  $('dashboardMapDetail').hidden=!feature;
+  for (const marker of $('dashboardMapFeatures').querySelectorAll('[data-dashboard-map-pick]')) {
+    marker.setAttribute('aria-pressed',String(marker.dataset.dashboardMapPick===selected));
+  }
+  if (!feature) return;
+  $('dashboardMapDetailTitle').textContent=feature.name;
+  $('dashboardMapDetailMeta').textContent=feature.summary;
+  $('dashboardMapDetailRoster').innerHTML=feature.entry
+    ? renderLocationRoster(feature.entry,current(),feature.roster) : '';
+  $('dashboardOpenMapLocation').hidden=!feature.entry;
+}
+
+function selectDashboardMapFeature(key) {
+  if (!dashboardMapSelection.features.has(key)) return;
+  dashboardMapSelection.selected=key;
+  renderDashboardMapDetail();
+  const title=$('dashboardMapDetailTitle');
+  title.focus({preventScroll:true});
+  title.scrollIntoView({block:'nearest'});
+}
+
+function closeDashboardMapDetail() {
+  const key=dashboardMapSelection.selected;
+  dashboardMapSelection.selected='';
+  renderDashboardMapDetail();
+  [...$('dashboardMapFeatures').querySelectorAll('[data-dashboard-map-pick]')]
+    .find(marker=>marker.dataset.dashboardMapPick===key)?.focus({preventScroll:true});
+}
+
+function openDashboardMapLocation() {
+  const entry=dashboardMapSelection.features.get(dashboardMapSelection.selected)?.entry;
+  if (entry) openIncidentLocation(entry.saved.id,entry.feature.id);
+}
+
 function renderDashboardMap(incident,saved,geography) {
   const preview=$('dashboardMapPreview'), empty=$('dashboardMapEmpty');
   const coverage=assignmentMapCounts(incident,saved);
   $('dashboardMapStatus').textContent=[saved.name,coverage.assigned+' assigned',coverage.enRoute+' en route'].join(' · ');
   const data=savedMapExportData(saved,{visibleOnly:true});
-  const counts=mapUnitCounts(saved,groupGeographyAssignments(geography));
+  const grouped=groupGeographyAssignments(geography), counts=mapUnitCounts(saved,grouped);
+  const mapKey=JSON.stringify([incident.id,saved.id]);
+  if (dashboardMapSelection.mapKey!==mapKey || dashboardMapSelection.selected.startsWith('layer:')) {
+    dashboardMapSelection.selected='';
+  }
+  dashboardMapSelection.mapKey=mapKey;
+  dashboardMapSelection.features.clear();
   const extent=mapFeatureBBox(data.incidentFeatures) || mapFeatureBBox(data.layerFeatures);
   preview.toggleAttribute('hidden',!extent);
   empty.hidden=!!extent;
@@ -2524,6 +2594,7 @@ function renderDashboardMap(incident,saved,geography) {
     $('dashboardMapTiles').replaceChildren();
     $('dashboardMapFeatures').replaceChildren();
     $('dashboardMapLabels').replaceChildren();
+    renderDashboardMapDetail();
     return;
   }
 
@@ -2543,7 +2614,7 @@ function renderDashboardMap(incident,saved,geography) {
     const [x,y]=point([(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2]);
     const name=String(feature.properties.label || 'Location');
     const label=(name.length>28?name.slice(0,27).trimEnd()+'…':name)+' · '+counts.get(feature.properties.id);
-    return [{x,y,label,width:Math.min(196,label.length*6+12)}];
+    return [{x,y,label,key:'location:'+feature.properties.id,width:Math.min(196,label.length*6+12)}];
   });
   const scope=[incident.id,saved.id,...extent].join('|');
   if (dashboardMapCamera.scope!==scope) {
@@ -2555,12 +2626,23 @@ function renderDashboardMap(incident,saved,geography) {
     refreshDashboardMapTiles();
     paintDashboardMapSymbols();
   }
-  const draw=(feature,defaultColor)=>{
+  const draw=(feature,defaultColor,key,entry)=>{
     const color=/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(feature.properties?.color || '')?feature.properties.color:defaultColor;
-    return dashboardMapShape(feature.geometry,point,color);
+    const shape=dashboardMapShape(feature.geometry,point,color);
+    if (!shape) return '';
+    const {properties}=feature;
+    const name=String(properties.label || properties.name || properties.Name || properties.sourceLayer || 'Map feature');
+    const summary=entry?[properties.kind,properties.status,properties.source].filter(Boolean).join(' · ') : properties.sourceLayer || '';
+    dashboardMapSelection.features.set(key,{name,entry,summary,roster:entry?grouped.get(entry.key) || []:[]});
+    return `<g class="dashboardMapPick" data-dashboard-map-pick="${esc(key)}" role="button" tabindex="0" aria-label="${esc(name)}">
+      <title>${esc(name)}</title>${shape}</g>`;
   };
-  $('dashboardMapFeatures').innerHTML=data.layerFeatures.map(feature=>draw(feature,'#776198')).join('')+
-    data.incidentFeatures.map(feature=>draw(feature,'#176b87')).join('');
+  const rank=feature=>feature.geometry.type.includes('Point')?2:feature.geometry.type.includes('Line')?1:0;
+  const savedFeatures=[...data.incidentFeatures].sort((a,b)=>rank(a)-rank(b));
+  $('dashboardMapFeatures').innerHTML=data.layerFeatures.map((feature,index)=>draw(feature,'#776198','layer:'+index)).join('')+
+    savedFeatures.map(feature=>draw(feature,'#176b87','location:'+feature.properties.id,
+      geography.locations.get(locationKey(saved.id,feature.properties.id)))).join('');
+  renderDashboardMapDetail();
 }
 
 const dashboardOrgExpansion = new Map();
